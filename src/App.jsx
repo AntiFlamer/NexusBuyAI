@@ -1,23 +1,32 @@
+import { AppShell } from "./components/AppShell.jsx";
+import { ChatPanel } from "./components/ChatPanel.jsx";
+import { DashboardHeader } from "./components/DashboardHeader.jsx";
+import { KpiGrid } from "./components/KpiGrid.jsx";
+import { MarketSignalPanel } from "./components/MarketSignalPanel.jsx";
+import { ProductComparisonTable } from "./components/ProductComparisonTable.jsx";
+import { ProductSpotlight } from "./components/ProductSpotlight.jsx";
+import { ReviewSignalList } from "./components/ReviewSignalList.jsx";
+
 function App() {
   return (
-    <main className="min-h-screen bg-zinc-950 px-6 py-10 text-zinc-50">
-      <section className="mx-auto flex max-w-5xl flex-col gap-5">
-        <p className="text-sm font-semibold uppercase tracking-wide text-cyan-300">
-          NexusBuy AI
-        </p>
-        <div className="space-y-3">
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-normal text-white">
-            E-ticaret ürün analiz asistanı
-          </h1>
-          <p className="max-w-2xl text-base leading-7 text-zinc-300">
-            Fiyat, stok, yorum kalitesi ve pazar sinyallerini tek çalışma alanında
-            değerlendiren agentic analiz sistemi.
-          </p>
+    <AppShell chatPanel={<ChatPanel />}>
+      <DashboardHeader />
+
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.8fr)]">
+        <div className="min-w-0 space-y-4">
+          <KpiGrid />
+          <ProductComparisonTable />
         </div>
-      </section>
-    </main>
+
+        <div className="min-w-0 space-y-4">
+          <ProductSpotlight />
+          <ReviewSignalList />
+        </div>
+      </div>
+
+      <MarketSignalPanel />
+    </AppShell>
   );
 }
 
 export default App;
-
