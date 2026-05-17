@@ -35,6 +35,13 @@ function buildFallbackAnswer(products, actions) {
   ].join("\n\n");
 }
 
+function createProviderWarning(error) {
+  return {
+    code: error.code ?? "provider_unavailable",
+    message: error.message
+  };
+}
+
 function buildGeminiPrompt({ message, products, actions }) {
   const compactContext = products.map((product) => ({
     name: product.name,
@@ -69,7 +76,9 @@ export async function runProductAnalysis(message) {
   const normalizedMessage = typeof message === "string" ? message.trim() : "";
 
   if (normalizedMessage.length < 3) {
-    throw createHttpError(400, "Analiz için daha açıklayıcı bir ürün veya kategori gir.");
+    throw createHttpError(400, "Analiz için daha açıklayıcı bir ürün veya kategori gir.", {
+      code: "invalid_message"
+    });
   }
 
   const products = findRelevantProducts(normalizedMessage).map((product) => {
@@ -89,7 +98,20 @@ export async function runProductAnalysis(message) {
     products: rankedProducts,
     actions
   });
-  const geminiResult = await generateGeminiAnalysis(prompt);
+  let providerWarning = null;
+  let geminiResult;
+
+  try {
+    geminiResult = await generateGeminiAnalysis(prompt);
+  } catch (error) {
+    providerWarning = createProviderWarning(error);
+    geminiResult = {
+      model: "gemini-fallback",
+      usedGemini: false,
+      text: ""
+    };
+  }
+
   const answer = geminiResult.text || buildFallbackAnswer(rankedProducts, actions);
 
   return {
@@ -98,7 +120,8 @@ export async function runProductAnalysis(message) {
     actions,
     meta: {
       model: geminiResult.model,
-      usedGemini: geminiResult.usedGemini
+      usedGemini: geminiResult.usedGemini,
+      providerWarning
     }
   };
 }

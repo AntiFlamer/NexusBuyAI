@@ -14,10 +14,16 @@ export function errorHandler(error, request, response, next) {
     return;
   }
 
-  const statusCode = error.statusCode ?? 500;
+  const isJsonSyntaxError = error instanceof SyntaxError && "body" in error;
+  const statusCode = isJsonSyntaxError ? 400 : error.statusCode ?? 500;
   const payload = {
     error: {
-      message: statusCode === 500 ? "Unexpected server error" : error.message
+      code: error.code ?? (isJsonSyntaxError ? "invalid_json" : "request_failed"),
+      message: isJsonSyntaxError
+        ? "Request body must be valid JSON"
+        : statusCode === 500
+          ? "Unexpected server error"
+          : error.message
     }
   };
 
