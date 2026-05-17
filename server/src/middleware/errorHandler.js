@@ -21,10 +21,13 @@ export function errorHandler(error, request, response, next) {
     }
   };
 
+  if (env.nodeEnv !== "production" && error.details) {
+    payload.error.details = error.details;
+  }
+
   if (env.nodeEnv !== "production" && error.stack) {
     payload.error.stack = error.stack;
   }
 
   response.status(statusCode).json(payload);
 }
-

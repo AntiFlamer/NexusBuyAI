@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createPreviewResponse } from "../services/chatPreviewService.js";
+import { requestProductAnalysis } from "../services/analysisApiService.js";
 
 const initialMessages = [
   {
@@ -41,10 +41,10 @@ export function useChatMessages() {
     setMessages((currentMessages) => [...currentMessages, userMessage]);
 
     try {
-      const assistantReply = await createPreviewResponse(trimmedContent);
+      const analysisResult = await requestProductAnalysis(trimmedContent);
       setMessages((currentMessages) => [
         ...currentMessages,
-        createMessage("assistant", assistantReply)
+        createMessage("assistant", analysisResult.answer)
       ]);
     } catch (requestError) {
       setError(requestError.message);

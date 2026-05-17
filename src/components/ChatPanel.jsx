@@ -36,7 +36,7 @@ export function ChatPanel() {
                 </div>
               )}
               <div
-                className={`max-w-[82%] rounded-lg px-3.5 py-3 text-sm leading-6 ${
+                className={`max-w-[82%] whitespace-pre-line rounded-lg px-3.5 py-3 text-sm leading-6 ${
                   isUser
                     ? "bg-emerald-600 text-white"
                     : "border border-stone-200 bg-white text-stone-700"
